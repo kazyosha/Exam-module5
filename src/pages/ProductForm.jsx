@@ -1,23 +1,14 @@
 import React, { useEffect, useState } from "react";
 import { getCategories, addProduct } from "../api/api";
 import { useNavigate } from "react-router-dom";
-import { isValid } from "date-fns";
+import { Formik, Form, Field, ErrorMessage } from "formik";
+import * as Yup from "yup";
 
 import "bootstrap/dist/css/bootstrap.min.css";
 import "../styles/Form.css";
 
 export default function ProductForm() {
   const [categories, setCategories] = useState([]);
-  const [form, setForm] = useState({
-    code: "",
-    name: "",
-    description: "",
-    categoryId: "",
-    price: "",
-    quantity: "",
-    importDate: ""
-  });
-  const [errors, setErrors] = useState({});
   const [notify, setNotify] = useState({ type: "", message: "" });
   const navigate = useNavigate();
 
@@ -25,64 +16,56 @@ export default function ProductForm() {
     getCategories().then(res => setCategories(res.data));
   }, []);
 
-  // Validate form
-  function validate() {
-    const e = {};
-    Object.entries(form).forEach(([k, v]) => {
-      if (v === "" || v === null) e[k] = "Bắt buộc";
-    });
+  // Validation schema với Yup
+  const validationSchema = Yup.object().shape({
+    code: Yup.string()
+      .required("Bắt buộc")
+      .matches(/^PROD-\d{4}$/, "Mã phải đúng định dạng PROD-XXXX (X là số)."),
+    name: Yup.string().required("Bắt buộc"),
+    description: Yup.string().required("Bắt buộc"),
+    categoryId: Yup.number()
+      .required("Bắt buộc")
+      .oneOf(categories.map(c => c.id), "Thể loại không hợp lệ."),
+    price: Yup.number()
+      .required("Bắt buộc")
+      .moreThan(0, "Giá phải lớn hơn 0."),
+    quantity: Yup.number()
+      .required("Bắt buộc")
+      .integer("Số lượng phải là số nguyên.")
+      .moreThan(0, "Số lượng phải > 0."),
+    importDate: Yup.date()
+      .required("Bắt buộc")
+      .max(new Date(), "Ngày nhập không được lớn hơn ngày hiện tại.")
+  });
 
-    if (form.code && !/^PROD-\d{4}$/.test(form.code)) {
-      e.code = "Mã phải đúng định dạng PROD-XXXX (X là số).";
-    }
+  const initialValues = {
+    code: "",
+    name: "",
+    description: "",
+    categoryId: "",
+    price: "",
+    quantity: "",
+    importDate: ""
+  };
 
-    if (form.categoryId && !categories.find(c => c.id === Number(form.categoryId))) {
-      e.categoryId = "Thể loại không hợp lệ.";
-    }
-
-    if (form.importDate) {
-      const d = new Date(form.importDate);
-      const now = new Date();
-      if (!isValid(d)) e.importDate = "Ngày không hợp lệ.";
-      else if (d > now) e.importDate = "Ngày nhập không được lớn hơn ngày hiện tại.";
-    }
-
-    if (form.quantity && (!Number.isInteger(Number(form.quantity)) || Number(form.quantity) <= 0)) {
-      e.quantity = "Số lượng phải là số nguyên > 0.";
-    }
-
-    if (form.price && Number(form.price) <= 0) {
-      e.price = "Giá phải lớn hơn 0.";
-    }
-
-    setErrors(e);
-    return Object.keys(e).length === 0;
-  }
-
-  // Handle submit
-  async function handleSubmit(e) {
-    e.preventDefault();
-    if (!validate()) return;
-
-    const payload = {
-      code: form.code,
-      name: form.name,
-      description: form.description,
-      categoryId: Number(form.categoryId),
-      price: Number(form.price),
-      quantity: Number(form.quantity),
-      importDate: form.importDate
-    };
-
+  const handleSubmit = async (values, { setSubmitting }) => {
     try {
+      const payload = {
+        ...values,
+        categoryId: Number(values.categoryId),
+        price: Number(values.price),
+        quantity: Number(values.quantity)
+      };
       await addProduct(payload);
       setNotify({ type: "success", message: "Thêm sản phẩm thành công." });
-      setTimeout(() => navigate("/"), 1500); // tự động điều hướng
+      setTimeout(() => navigate("/"), 1500);
     } catch (err) {
       console.error(err);
       setNotify({ type: "danger", message: "Lỗi khi thêm sản phẩm." });
+    } finally {
+      setSubmitting(false);
     }
-  }
+  };
 
   return (
     <div className="container mt-5">
@@ -96,89 +79,79 @@ export default function ProductForm() {
           </div>
         )}
 
-        <form onSubmit={handleSubmit}>
-          <div className="mb-3">
-            <label className="form-label">Mã sản phẩm</label>
-            <input
-              type="text"
-              className={`form-control ${errors.code ? "is-invalid" : ""}`}
-              value={form.code}
-              onChange={e => setForm({ ...form, code: e.target.value })}
-            />
-            {errors.code && <div className="invalid-feedback">{errors.code}</div>}
-          </div>
+        <Formik
+          initialValues={initialValues}
+          validationSchema={validationSchema}
+          onSubmit={handleSubmit}
+          enableReinitialize
+        >
+          {({ isSubmitting }) => (
+            <Form>
+              <div className="mb-3">
+                <label className="form-label">Mã sản phẩm</label>
+                <Field
+                  type="text"
+                  name="code"
+                  className="form-control"
+                />
+                <ErrorMessage name="code" component="div" className="invalid-feedback d-block" />
+              </div>
 
-          <div className="mb-3">
-            <label className="form-label">Tên sản phẩm</label>
-            <input
-              type="text"
-              className={`form-control ${errors.name ? "is-invalid" : ""}`}
-              value={form.name}
-              onChange={e => setForm({ ...form, name: e.target.value })}
-            />
-            {errors.name && <div className="invalid-feedback">{errors.name}</div>}
-          </div>
+              <div className="mb-3">
+                <label className="form-label">Tên sản phẩm</label>
+                <Field
+                  type="text"
+                  name="name"
+                  className="form-control"
+                />
+                <ErrorMessage name="name" component="div" className="invalid-feedback d-block" />
+              </div>
 
-          <div className="mb-3">
-            <label className="form-label">Mô tả</label>
-            <textarea
-              className={`form-control ${errors.description ? "is-invalid" : ""}`}
-              value={form.description}
-              onChange={e => setForm({ ...form, description: e.target.value })}
-            />
-            {errors.description && <div className="invalid-feedback">{errors.description}</div>}
-          </div>
+              <div className="mb-3">
+                <label className="form-label">Mô tả</label>
+                <Field
+                  as="textarea"
+                  name="description"
+                  className="form-control"
+                />
+                <ErrorMessage name="description" component="div" className="invalid-feedback d-block" />
+              </div>
 
-          <div className="mb-3">
-            <label className="form-label">Thể loại</label>
-            <select
-              className={`form-select ${errors.categoryId ? "is-invalid" : ""}`}
-              value={form.categoryId}
-              onChange={e => setForm({ ...form, categoryId: e.target.value })}
-            >
-              <option value="">-- Chọn thể loại --</option>
-              {categories.map(c => (
-                <option key={c.id} value={c.id}>{c.name}</option>
-              ))}
-            </select>
-            {errors.categoryId && <div className="invalid-feedback">{errors.categoryId}</div>}
-          </div>
+              <div className="mb-3">
+                <label className="form-label">Thể loại</label>
+                <Field as="select" name="categoryId" className="form-select">
+                  <option value="">-- Chọn thể loại --</option>
+                  {categories.map(c => (
+                    <option key={c.id} value={c.id}>{c.name}</option>
+                  ))}
+                </Field>
+                <ErrorMessage name="categoryId" component="div" className="invalid-feedback d-block" />
+              </div>
 
-          <div className="mb-3">
-            <label className="form-label">Giá</label>
-            <input
-              type="number"
-              className={`form-control ${errors.price ? "is-invalid" : ""}`}
-              value={form.price}
-              onChange={e => setForm({ ...form, price: e.target.value })}
-            />
-            {errors.price && <div className="invalid-feedback">{errors.price}</div>}
-          </div>
+              <div className="mb-3">
+                <label className="form-label">Giá</label>
+                <Field type="number" name="price" className="form-control" />
+                <ErrorMessage name="price" component="div" className="invalid-feedback d-block" />
+              </div>
 
-          <div className="mb-3">
-            <label className="form-label">Số lượng</label>
-            <input
-              type="number"
-              className={`form-control ${errors.quantity ? "is-invalid" : ""}`}
-              value={form.quantity}
-              onChange={e => setForm({ ...form, quantity: e.target.value })}
-            />
-            {errors.quantity && <div className="invalid-feedback">{errors.quantity}</div>}
-          </div>
+              <div className="mb-3">
+                <label className="form-label">Số lượng</label>
+                <Field type="number" name="quantity" className="form-control" />
+                <ErrorMessage name="quantity" component="div" className="invalid-feedback d-block" />
+              </div>
 
-          <div className="mb-3">
-            <label className="form-label">Ngày nhập</label>
-            <input
-              type="date"
-              className={`form-control ${errors.importDate ? "is-invalid" : ""}`}
-              value={form.importDate}
-              onChange={e => setForm({ ...form, importDate: e.target.value })}
-            />
-            {errors.importDate && <div className="invalid-feedback">{errors.importDate}</div>}
-          </div>
+              <div className="mb-3">
+                <label className="form-label">Ngày nhập</label>
+                <Field type="date" name="importDate" className="form-control" />
+                <ErrorMessage name="importDate" component="div" className="invalid-feedback d-block" />
+              </div>
 
-          <button type="submit" className="btn btn-primary w-100">Thêm sản phẩm</button>
-        </form>
+              <button type="submit" className="btn btn-primary w-100" disabled={isSubmitting}>
+                Thêm sản phẩm
+              </button>
+            </Form>
+          )}
+        </Formik>
       </div>
     </div>
   );
