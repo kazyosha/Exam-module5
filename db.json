@@ -1,0 +1,141 @@
+{
+  "categories": [
+    {
+      "id": 1,
+      "name": "Thuốc giảm đau",
+      "description": "Thuốc an thần liều mạnh"
+    },
+    {
+      "id": 2,
+      "name": "Thuốc cảm",
+      "description": "Trị ho, sốt, sổ mũi,..."
+    },
+    {
+      "id": 3,
+      "name": "Vitamin",
+      "description": "Bổ sung dưỡng chất cho cơ thể"
+    }
+  ],
+  "products": [
+    {
+      "id": 1,
+      "code": "PROD-0001",
+      "name": "Paracetamol 500mg",
+      "description": "Viên nén giảm đau, hạ sốt",
+      "categoryId": 1,
+      "price": 20000,
+      "quantity": 50,
+      "importDate": "2025-10-01"
+    },
+    {
+      "id": 2,
+      "code": "PROD-0002",
+      "name": "Ibuprofen 400mg",
+      "description": "Giảm đau, kháng viêm",
+      "categoryId": 1,
+      "price": 35000,
+      "quantity": 40,
+      "importDate": "2025-09-20"
+    },
+    {
+      "id": 3,
+      "code": "PROD-0003",
+      "name": "Aspirin 81mg",
+      "description": "Giúp giảm đau nhẹ và chống viêm",
+      "categoryId": 1,
+      "price": 25000,
+      "quantity": 60,
+      "importDate": "2025-09-10"
+    },
+    {
+      "id": 4,
+      "code": "PROD-0004",
+      "name": "Decolgen",
+      "description": "Giúp giảm triệu chứng cảm cúm, sổ mũi",
+      "categoryId": 2,
+      "price": 15000,
+      "quantity": 100,
+      "importDate": "2025-10-05"
+    },
+    {
+      "id": 5,
+      "code": "PROD-0005",
+      "name": "Tiffy",
+      "description": "Thuốc cảm, giảm ho, hạ sốt",
+      "categoryId": 2,
+      "price": 18000,
+      "quantity": 80,
+      "importDate": "2025-09-25"
+    },
+    {
+      "id": 6,
+      "code": "PROD-0006",
+      "name": "Rhumenol",
+      "description": "Trị cảm cúm và nghẹt mũi",
+      "categoryId": 2,
+      "price": 22000,
+      "quantity": 70,
+      "importDate": "2025-09-30"
+    },
+    {
+      "id": 7,
+      "code": "PROD-0007",
+      "name": "Vitamin C 500mg",
+      "description": "Tăng cường sức đề kháng",
+      "categoryId": 3,
+      "price": 25000,
+      "quantity": 120,
+      "importDate": "2025-10-02"
+    },
+    {
+      "id": 8,
+      "code": "PROD-0008",
+      "name": "Vitamin B Complex",
+      "description": "Giúp phục hồi năng lượng, giảm mệt mỏi",
+      "categoryId": 3,
+      "price": 30000,
+      "quantity": 90,
+      "importDate": "2025-10-03"
+    },
+    {
+      "id": 9,
+      "code": "PROD-0009",
+      "name": "Calcium D3",
+      "description": "Bổ sung canxi và vitamin D3",
+      "categoryId": 3,
+      "price": 45000,
+      "quantity": 55,
+      "importDate": "2025-09-28"
+    },
+    {
+      "id": 10,
+      "code": "PROD-0010",
+      "name": "Panadol Extra",
+      "description": "Giảm đau nhanh, giảm sốt hiệu quả",
+      "categoryId": 1,
+      "price": 28000,
+      "quantity": 65,
+      "importDate": "2025-10-04"
+    },
+    {
+      "id": "ef67",
+      "code": "PROD-0011",
+      "name": "C sũi",
+      "description": "Viên sũi uống bổ sung vitamin C",
+      "categoryId": 3,
+      "price": 99000,
+      "quantity": 100,
+      "importDate": "2025-11-01"
+    },
+    {
+      "id": "2821",
+      "code": "PROD-0012",
+      "name": "Đại tràng Tâm Bình",
+      "description": "Trị Viêm địa trang",
+      "categoryId": 1,
+      "price": 189000,
+      "quantity": 50,
+      "importDate": "2025-10-26"
+    }
+  ]
+}
